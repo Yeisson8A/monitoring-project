@@ -1,0 +1,35 @@
+# docker-compose.yml
+version: "3.8"
+services:
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    ports:
+      - "9100:9100"
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+
+  process-exporter:
+    image: ncabatoff/process-exporter:latest
+    container_name: process-exporter
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - ./config/process-exporter.yml:/config.yml:ro
+    command:
+      - '--procfs=/host/proc'
+      - '--config.path=/config.yml'
+    ports:
+      - "9256:9256"
